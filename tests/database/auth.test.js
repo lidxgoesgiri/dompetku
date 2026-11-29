@@ -98,6 +98,12 @@ describe('account authentication', () => {
       .send({ email: email.toUpperCase(), password: 'valid-password-123' });
     expect(response.status).toBe(200);
     expect(response.body.data.tokenType).toBe('Bearer');
+    expect(response.body.data.account).toEqual({
+      id: registration.body.data.account.id,
+      name: 'Test User',
+      email,
+    });
+    expect(response.body.data.account).not.toHaveProperty('password_hash');
     expect(response.headers['cache-control']).toBe('no-store');
     const claims = jwt.verify(response.body.data.accessToken, secret, {
       algorithms: ['HS256'],
