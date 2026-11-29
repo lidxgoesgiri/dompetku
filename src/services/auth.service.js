@@ -41,6 +41,7 @@ export function createAuthService(repository, tokenConfig) {
         accessToken: token,
         tokenType: 'Bearer',
         expiresAt: new Date(jwt.decode(token).exp * 1000).toISOString(),
+        account: { id: account.id, name: account.name, email: account.email },
       };
     },
   };

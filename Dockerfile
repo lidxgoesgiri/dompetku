@@ -16,6 +16,7 @@ WORKDIR /app
 COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_modules
 COPY --chown=node:node package.json knexfile.js ./
 COPY --chown=node:node src ./src
+COPY --chown=node:node public ./public
 COPY --chown=node:node database ./database
 COPY --chown=node:node scripts ./scripts
 USER node

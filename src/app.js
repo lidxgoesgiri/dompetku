@@ -1,6 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import { fileURLToPath } from 'node:url';
 import { createRoutes } from './routes/index.js';
 import { notFound } from './middlewares/not-found.middleware.js';
 import { errorHandler } from './middlewares/error.middleware.js';
@@ -20,6 +21,9 @@ export function createApp(
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGIN }));
   app.use(express.json({ limit: '100kb' }));
+  app.use(
+    express.static(fileURLToPath(new URL('../public/', import.meta.url))),
+  );
   const repository = createAccountRepository(options.database || getDatabase);
   const service = createAuthService(
     repository,
