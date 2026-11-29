@@ -5,6 +5,7 @@ RUN npm ci
 
 FROM dependencies AS test
 COPY . .
+RUN npm test
 
 FROM dependencies AS production-dependencies
 RUN npm prune --omit=dev
