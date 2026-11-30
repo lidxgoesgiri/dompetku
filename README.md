@@ -85,5 +85,9 @@ Untuk Jenkins, gunakan job terpercaya dari branch main, agent Linux berlabel `do
 Verifikasi container lokal pada project terisolasi (`dompetku-container-local`) telah dilakukan untuk melengkapi pengujian runtime dan aturan bisnis:
 
 - **Kesehatan & Jaringan:** Layanan `db` (`postgres:17-alpine`) dan `app` berjalan dengan status `healthy`; `GET /health` mengembalikan `200 OK` saat database terhubung dan `503` (`DATABASE_UNAVAILABLE`) saat `db` dihentikan, lalu pulih kembali saat `db` aktif. Jaringan `backend` bersifat internal, port `5432` tidak dipublikasikan ke host, dan proses `app` berjalan sebagai user non-root `node`.
-- **Backup, Migrasi Terpisah & Seed Demo:** Backup dump custom (`pg_dump -Fc`) diverifikasi menggunakan `pg_restore -l`, migrasi Knex (`4` migrasi) dijalankan secara terpisah via *one-off command* (`npm run db:migrate`), dan seed demo (`3` akun: Andi, Budi, Citra) dijalankan eksplisit dengan `DEMO_SEED=enabled` serta `DEMO_PASSWORD` yang kuat.
+- **Backup, Migrasi Terpisah & Seed Demo:** Backup dump custom (`pg_dump -Fc`) diverifikasi menggunakan `pg_restore -l`, migrasi Knex (`4` migrasi) dijalankan secara terpisah via _one-off command_ (`npm run db:migrate`), dan seed demo (`3` akun: Andi, Budi, Citra) dijalankan eksplisit dengan `DEMO_SEED=enabled` serta `DEMO_PASSWORD` yang kuat.
 - **Persistensi Data:** Jumlah data akun tetap konsisten (`3`) pada volume `postgres_data` sebelum maupun sesudah `docker compose up -d --force-recreate` pada layanan `app`.
+
+<!-- Webhook test 27 November 2026 -->
+
+<!-- Pengujian ulang GitHub Webhook oleh pradiptafauzi -->
