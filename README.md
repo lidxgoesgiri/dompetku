@@ -91,3 +91,24 @@ Verifikasi container lokal pada project terisolasi (`dompetku-container-local`) 
 <!-- Webhook test 27 November 2026 -->
 
 <!-- Pengujian ulang GitHub Webhook oleh pradiptafauzi -->
+
+## Deployment Microsoft Azure (Tugas Besar 2)
+
+Aplikasi DompetKu (K03) di-deploy ke Microsoft Azure dalam satu resource group (`rg-k06-dompetku`) menggunakan jalur IaaS dan PaaS beserta tantangan pengamanan PostgreSQL Flexible Server (TLS 1.3 & firewall khusus layanan Azure).
+
+### Cek Kesiapan Azure for Students
+
+- **Pemilik Langganan:** `Ida Bagus Giri Krisnabhawa`
+- **Region Terpilih:** `Indonesia Central`
+- **Sisa Kredit Awal:** `[ISI: Sisa kredit dari Subscriptions Overview]`
+- **Ukuran VM:** `_(Menunggu deployment VM)_`
+
+### Tautan Akses
+
+- **Jalur IaaS (Azure VM + Docker Compose):** `_(Menunggu deployment VM)_`
+- **Jalur PaaS (Azure App Service):** `https://web-k06-dompetku.azurewebsites.net`
+- **Health Check PaaS:** `https://web-k06-dompetku.azurewebsites.net/health`
+
+### Diagram Arsitektur Akhir
+
+![Arsitektur Azure DompetKu](diagrams/arsitektur-azure-dompetku-v2.png)
