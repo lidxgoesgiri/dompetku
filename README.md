@@ -101,13 +101,25 @@ Aplikasi DompetKu (K03) di-deploy ke Microsoft Azure dalam satu resource group (
 - **Pemilik Langganan:** `Ida Bagus Giri Krisnabhawa`
 - **Region Terpilih:** `Indonesia Central`
 - **Sisa Kredit Awal:** `[ISI: Sisa kredit dari Subscriptions Overview]`
-- **Ukuran VM:** `_(Menunggu deployment VM)_`
+- **Ukuran VM:** `Standard B2ats_v2 (2 vCPU, 1 GiB RAM + 2 GB swap, Ubuntu 24.04 LTS x64)`
 
 ### Tautan Akses
 
-- **Jalur IaaS (Azure VM + Docker Compose):** `_(Menunggu deployment VM)_`
+- **Jalur IaaS (Azure VM + Docker Compose):** `http://70.153.148.245`
+- **Health Check IaaS:** `http://70.153.148.245/health`
 - **Jalur PaaS (Azure App Service):** `https://web-k06-dompetku.azurewebsites.net`
 - **Health Check PaaS:** `https://web-k06-dompetku.azurewebsites.net/health`
+
+### Deployment Jalur IaaS (Azure VM)
+
+Deployment di `vm-k06-dompetku` memakai image Docker Hub hasil pipeline Tugas Besar 1 (`fakhryjeehan/dompetku:latest`) tanpa build ulang di VM, dilengkapi reverse proxy `nginx:1.27-alpine` (`compose.azure.yaml`) agar aset UI dan transaksi berjalan pada akses HTTP IP publik sambil menjaga port database (`5432`) tetap internal:
+
+```bash
+# Siapkan file .env lokal di VM (jangan di-commit ke repository)
+docker compose -f compose.yaml -f compose.azure.yaml pull
+docker compose -f compose.yaml -f compose.azure.yaml up -d
+docker compose -f compose.yaml -f compose.azure.yaml exec app npm run db:migrate
+```
 
 ### Diagram Arsitektur Akhir
 
