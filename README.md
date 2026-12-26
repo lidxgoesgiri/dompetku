@@ -94,21 +94,67 @@ Verifikasi container lokal pada project terisolasi (`dompetku-container-local`) 
 
 ## Deployment Microsoft Azure (Tugas Besar 2)
 
-Aplikasi DompetKu (K03) di-deploy ke Microsoft Azure dalam satu resource group (`rg-k06-dompetku`) menggunakan jalur IaaS dan PaaS beserta tantangan pengamanan PostgreSQL Flexible Server (TLS 1.3 & firewall khusus layanan Azure).
+Aplikasi **DompetKu (Studi Kasus K03)** di-deploy ke **Microsoft Azure** oleh **Kelompok 6** (Mata Kuliah Komputasi Awan, Prodi Sistem Informasi, Telkom University Surabaya) dalam satu resource group (`rg-k06-dompetku`) menggunakan jalur **IaaS** (*Azure Virtual Machine + Docker Compose*) dan **PaaS** (*Azure App Service + PostgreSQL Flexible Server*), dilengkapi pengamanan basis data sesuai **Tantangan Khusus K03**.
 
-### Cek Kesiapan Azure for Students
+### Tim & Pembagian Peran
+
+| Nama Anggota | NIM | Peran | Tanggung Jawab Utama |
+| :--- | :--- | :--- | :--- |
+| Ida Bagus Giri Krisnabhawa | 102062400117 | Cloud Lead | Kesiapan Azure for Students, `rg-k06-dompetku`, tag wajib, IAM Contributor, Budget Alert `$10`, Activity Log |
+| Muhammad Fakhry Jeehan Aqillah | 102062400097 | IaaS Engineer | VM `vm-k06-dompetku`, SSH ed25519, NSG, `compose.azure.yaml`, uji persistensi volume & restart VM |
+| Pradipta Dian Fauzi | 102062430016 | PaaS Engineer | `asp-k06-dompetku`, `web-k06-dompetku`, `db-k06-dompetku`, App Settings, GitHub Actions CI/CD, migrasi/seeder |
+| Mochammad Nadhif Athallah | 102062400144 | Azure Challenge Engineer & Tech Writer | Tantangan K03 (Firewall & TLS 1.3), analisis biaya Azure Pricing Calculator, diagram arsitektur, `README.md`, laporan akhir |
+
+### Cek Kesiapan Azure for Students & Tata Kelola
 
 - **Pemilik Langganan:** `Ida Bagus Giri Krisnabhawa`
+- **Resource Group:** `rg-k06-dompetku`
 - **Region Terpilih:** `Indonesia Central`
 - **Sisa Kredit Awal:** `[ISI: Sisa kredit dari Subscriptions Overview]`
-- **Ukuran VM:** `_(Menunggu deployment VM)_`
+- **Tags Wajib:** `kelompok=K06`, `matakuliah=komputasi-awan`
+- **Budget Alert:** `budget-k06-dompetku` — `$10/bulan` (peringatan Actual 50% dan 90%)
+- **Ukuran VM (IaaS):** `Standard B2ats v2` (2 vCPU, 1 GiB RAM + 2 GiB swap, Ubuntu 24.04 LTS x64)
+- **Docker Hub Image (Tubes 1):** `fakhryjeehan/dompetku:latest`
 
 ### Tautan Akses
 
-- **Jalur IaaS (Azure VM + Docker Compose):** `_(Menunggu deployment VM)_`
-- **Jalur PaaS (Azure App Service):** `https://web-k06-dompetku.azurewebsites.net`
-- **Health Check PaaS:** `https://web-k06-dompetku.azurewebsites.net/health`
+- **Jalur IaaS (Azure VM + Docker Compose):** `http://70.153.148.245` *(status `Stopped (deallocated)` di luar sesi demo untuk efisiensi kredit)*
+- **Health Check IaaS:** `http://70.153.148.245/health`
+- **Jalur PaaS (Azure App Service):** `https://web-k06-dompetku-cmd0bzgbcphvbpby.indonesiacentral-01.azurewebsites.net`
+- **Health Check PaaS:** `https://web-k06-dompetku-cmd0bzgbcphvbpby.indonesiacentral-01.azurewebsites.net/health`
 
 ### Diagram Arsitektur Akhir
 
-![Arsitektur Azure DompetKu](diagrams/arsitektur-azure-dompetku-v2.png)
+![Arsitektur Azure DompetKu](diagrams/arsitektur-azure-dompetku-final.png)
+
+### Ringkasan Jalur Deployment
+
+1. **Jalur A — IaaS (`vm-k06-dompetku`)**
+   - Menjalankan Docker Compose (`compose.yaml` + `compose.azure.yaml`) dengan 3 container: `proxy` (`nginx:1.27-alpine`, port `80`), `app` (`fakhryjeehan/dompetku:latest`, internal `3000`), dan `db` (`postgres:17-alpine`, internal `5432`) dengan *named volume* `postgres_data`.
+   - NSG hanya membuka inbound port `22`, `80`, dan `443`; port `5432`, `3000`, dan `8000` tertutup dari publik.
+   - Variabel sensitif disimpan pada `.env` lokal di VM (`chmod 600 .env`), tidak masuk ke repository.
+2. **Jalur B — PaaS (`web-k06-dompetku` + `db-k06-dompetku`)**
+   - App Service Plan `asp-k06-dompetku` (Linux `Free F1`), runtime **Node 24 LTS** (*Publish: Code*), deployment otomatis via **GitHub Actions** (Deployment Center) setiap *push* ke branch `main`.
+   - PostgreSQL Flexible Server 17 (`db-k06-dompetku`, `Burstable Standard_B1ms`, 32 GiB storage).
+   - Konfigurasi produksi dikelola di **App Settings (Environment variables)** dengan `PGSSLMODE=require` dan `TRUST_PROXY=1`.
+
+### Tantangan Khusus K03 — Pengamanan PostgreSQL Flexible Server
+
+- **Parameter Server:** `require_secure_transport = ON` dan `ssl_min_protocol_version = TLSv1.3`.
+- **Isolasi Firewall:** Mengaktifkan *Allow public access from any Azure service within Azure to this server* dengan daftar aturan IP publik **kosong**.
+- **Uji Negatif Eksternal (`psql` dari laptop):** Koneksi langsung ke port `5432` ditolak firewall dengan status `failed: timeout expired`.
+- **Verifikasi Protokol TLS 1.3 (`pg_stat_ssl` via SSH Web App):** Terkonfirmasi `[ { ssl: true, version: 'TLSv1.3' } ]`.
+- **Uji Penegakan Wajib TLS (`PGSSLMODE=disable`):** Endpoint `/health` mengembalikan **HTTP 503 (`DATABASE_UNAVAILABLE`)** dan pulih ke **HTTP 200 OK (`"database":"connected"`)** setelah dikembalikan ke `PGSSLMODE=require`.
+
+### Estimasi Biaya Bulanan (Azure Pricing Calculator)
+
+Parameter seragam: Region **Indonesia Central**, OS **Linux**, skema **Pay-as-you-go**, **730 jam/bulan**.
+
+| Skenario | Jalur | Komponen Utama | Estimasi / Bulan |
+| :--- | :--- | :--- | :---: |
+| Skala Praktikum | IaaS | VM `Standard B2ats v2` (DB di dalam container VM) | **$7.81** |
+| Skala Praktikum | PaaS | App Service `Free (F1)` (`$0.00`) + PostgreSQL `B1ms` (`$21.06`) | **$21.06** |
+| Skala Produksi Kecil | IaaS | VM `Standard B2als v2` (2 vCPU, 4 GB RAM) | **$31.24** |
+| Skala Produksi Kecil | PaaS | App Service `Basic (B1)` (`$12.41`) + PostgreSQL `B1ms` (`$21.06`) | **$33.47** |
+
+> **Rekomendasi Arsitektur:** Jalur **PaaS** direkomendasikan untuk produksi awal DompetKu. Selisih biaya pada skala produksi kecil hanya **$2.23/bulan** (~7,1%), namun memberikan isolasi database terkelola, enkripsi TLS 1.3 bawaan, HTTPS otomatis, backup terkelola, serta CI/CD otomatis via GitHub Actions tanpa beban pemeliharaan OS manual.
