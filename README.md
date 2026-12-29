@@ -109,8 +109,9 @@ Aplikasi **DompetKu (Studi Kasus K03)** di-deploy ke **Microsoft Azure** oleh **
 
 - **Pemilik Langganan:** `Ida Bagus Giri Krisnabhawa`
 - **Resource Group:** `rg-k06-dompetku`
+- **Region yang Diizinkan:** `Korea Central`, `Indonesia Central`, `India South Central`, `Central India`, `Malaysia West`
 - **Region Terpilih:** `Indonesia Central`
-- **Sisa Kredit Awal:** `[ISI: Sisa kredit dari Subscriptions Overview]`
+- **Sisa Kredit Awal:** `$78 dari $100` (berlaku sampai 21 September 2027)
 - **Tags Wajib:** `kelompok=K06`, `matakuliah=komputasi-awan`
 - **Budget Alert:** `budget-k06-dompetku` — `$10/bulan` (peringatan Actual 50% dan 90%)
 - **Ukuran VM (IaaS):** `Standard B2ats v2` (2 vCPU, 1 GiB RAM + 2 GiB swap, Ubuntu 24.04 LTS x64)
