@@ -17,6 +17,8 @@ export function createApp(
   options = {},
 ) {
   const app = express();
+  if (process.env.TRUST_PROXY)
+    app.set('trust proxy', Number(process.env.TRUST_PROXY));
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGIN }));
